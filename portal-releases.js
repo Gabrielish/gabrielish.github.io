@@ -243,7 +243,7 @@
     Object.entries(kinds).forEach(([kind, title]) => {
       const matches=withPackage(rows).filter(r=>r.kind===kind&&!r.is_deleted&&(moderator||r.is_visible)).sort((a,b)=>Date.parse(b.published_at)-Date.parse(a.published_at)||b.id.localeCompare(a.id)),seen=new Set(),display=[],archived=[],target = main;
       for(const row of matches){const platform=platformOf(row);if(row.is_visible&&!seen.has(platform)){seen.add(platform);display.push(row);}else archived.push(row);}
-      if(kind!=="translation") archived.unshift(...display.splice(0));
+      if (kind !== "translation") archived.unshift(...display.splice(0));
       if(moderator&&archived.length){const group=el('section','release-archive-group panel-stack');group.append(el('h3','',title));for(const row of archived)group.append(card(row));archiveList.append(group);archivedCount+=archived.length;}
       if (display.length) display.forEach(row=>target.append(card(row)));
     });
@@ -305,12 +305,15 @@
     const latest = withPackage(rows).find(
       (r) => r.kind === "translation" &&r.is_visible&&!r.is_deleted&&archiveURL(r.download_url),
     );
-    $("#github-quick-download").hidden = !latest;
+    const quick = $("#github-quick-download");
+    quick.hidden = !latest;
     if (latest) {
-      $("#github-quick-download").href = latest.download_url;
-      $("#github-quick-download").download = latest.file_name;
-      if(latest===packaged)delete $("#github-quick-download").dataset.releaseId;
-      else $("#github-quick-download").dataset.releaseId = latest.id;
+      const updated = quick.href === latest.download_url ? quick : quick.cloneNode(true);
+      updated.href = latest.download_url;
+      updated.download = latest.file_name;
+      if (latest === packaged) delete updated.dataset.releaseId;
+      else updated.dataset.releaseId = latest.id;
+      if (updated !== quick) quick.replaceWith(updated);
     }
   }
   fetch("./assets/bg3ro/pachet.json",{cache:"no-cache"}).then(response=>{

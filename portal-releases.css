@@ -343,4 +343,3 @@ input.release-archive-input{position:absolute;width:1px;height:1px;min-height:0;
 .bg3ro-mod p {color:#d4cfc5;line-height:1.55;margin:0 0 5px}
 .bg3ro-mod small {margin-top:auto;color:#dfc599;font-size:.86rem;background:#26231e;border-radius:14px;padding:5px 12px}
 @media(min-width:1200px){#extra-releases{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
