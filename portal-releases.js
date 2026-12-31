@@ -8,6 +8,7 @@
     search: "Căutare fără diacritice",
     item_gender: "Acordul etichetelor obiectelor",
     combat_log: "Jurnalul de luptă",
+    status_gender: "Acordul stărilor",
   };
   let client = null,
     moderator = false,
@@ -200,7 +201,7 @@
     notes.append(
       notesHeading,
       el("h4", "release-notes-title", row.title),
-      window.BG3RO_CONTENT.render(row.description),
+      window.BG3RO_CONTENT.render(releaseNotes(row)),
     );
     article.append(head, notes);
     if(moderator){if(row===packaged)registerPackage(row,article);else adminTools(row,article);}
@@ -208,6 +209,17 @@
   }
   // A GitHub package can precede its entry in the moderator's release registry.
   let packaged = null;
+  function releaseNotes(row, news=false) {
+    const text = news ? row.news_body ?? row.description : row.description;
+    if (!packaged || row.version !== packaged.version || text !== row.description ||
+        !text.startsWith("BG3RO-RICH-1:") || !packaged.description.startsWith("BG3RO-RICH-1:")) return text;
+    // Only complete the matching original list. Later moderator edits take precedence.
+    try {
+      const blocks = JSON.parse(packaged.description.slice("BG3RO-RICH-1:".length)).content;
+      if (JSON.stringify(JSON.parse(text.slice("BG3RO-RICH-1:".length)).content) === JSON.stringify(blocks.slice(1,-1))) return packaged.description;
+    } catch {}
+    return text;
+  }
   function withPackage(list) {
     if (!packaged || [...rows,...newsRows].some(r=>r.kind==="translation" &&
       (r.file_name===packaged.file_name || r.version===packaged.version))) return list;
@@ -294,7 +306,7 @@
       });
       const separator = el("span", "release-news-separator", "·"); separator.setAttribute("aria-hidden","true");
       meta.insertBefore(separator, versionBadge); meta.insertBefore(link, versionBadge);
-      content.append(meta, title, window.BG3RO_CONTENT.render(row.news_body ?? row.description));
+      content.append(meta, title, window.BG3RO_CONTENT.render(releaseNotes(row,true)));
       layout.append(authorAvatar(row), content); article.append(layout);
       news.append(article);
       if(moderator && row!==packaged && index>0)window.BG3RO_NEWS.releaseEditor(article,row,client,load);
@@ -335,6 +347,7 @@
   });
   function normalize(row) {
     const copy={...row,platform:platformOf(row),is_visible:row.is_visible!==false,is_deleted:row.is_deleted===true};
+    if(row.kind==="item_gender" && row.file_name?.startsWith("BG3RO-status-gender-")) copy.kind="status_gender";
     for(const field of ['version','title','description','tags','news_title','news_body','news_badge'])copy[field]=window.BG3RO_VERSIONS.text(copy[field]);
     copy.version=window.BG3RO_VERSIONS.version(copy.version);
     return copy;
@@ -388,8 +401,28 @@
   const technical=el('details','release-file-details'),technicalTitle=el('summary','','Detalii fișier'),technicalContent=el('div','release-file-details-content');technical.append(technicalTitle,technicalContent);const urlField=$('#release-url').closest('.field'),fileFields=$('#release-file-name').closest('.form-grid');urlField.before(technical);technicalContent.append(el('p','small','Date completate la încărcare. Fișierele cu același nume se înlocuiesc.'),urlField,fileFields);
   const publishEnd=el('div','form-end'),publishCancel=el('button','btn release-cancel','Anulează'),publishButton=publishing.querySelector('[type=submit]');publishCancel.type='button';publishButton.textContent='Publică';publishEnd.append(publishCancel,publishButton);publishing.querySelector('.form-status').before(publishEnd);
   function clearUpload(){for(const selector of ['#release-url','#release-file-name','#release-file-bytes'])$(selector).value='';}
+  const modTypes={search:"accent-search",combat_log:"combat-log",item_gender:"item-order",status_gender:"status-gender"};
+  function modInfo(name,kind){
+    const match=/^BG3RO-([a-z-]+)-([1-9]\d{0,18})-([a-f0-9]{64})\.zip$/.exec(name);
+    if(!modTypes[kind]){
+      if(match)throw Error("Selectează modul corespunzător în locul traducerii.");
+      return null;
+    }
+    if(!match || match[1]!==modTypes[kind])throw Error("Alege arhiva ZIP a acestui mod generată cu Pack-BG3RO.ps1.");
+    return match[1]+"-"+match[2]+"-"+match[3].slice(0,8);
+  }
+  function syncKind(){
+    const kind=$("#release-kind").value, mod=!!modTypes[kind];
+    clearUpload();
+    publishingPlatform.value=mod?"windows":"all";
+    $("#release-version").readOnly=mod;
+    $("#release-version").value="";
+    $("#release-title").value=mod?"BG3RO - "+kinds[kind]:"";
+    $("#release-upload-status").textContent=mod?"Alege ZIP-ul generat cu Pack-BG3RO.ps1. Versiunea se completează automat. Modul va fi disponibil prin updater, fără buton de descărcare separat.":"";
+  }
+  publishing.addEventListener("reset",()=>setTimeout(syncKind,0));
   publishingPlatform.addEventListener('change',()=>{clearUpload();$('#release-upload-status').textContent='Platforma s-a schimbat. Încarcă arhiva pentru platforma aleasă.';});
-  $('#release-kind').addEventListener('change',()=>{clearUpload();if($('#release-kind').value!=='translation'&&publishingPlatform.value==='all')publishingPlatform.value='windows';});
+  $('#release-kind').addEventListener('change',syncKind);
   publishCancel.onclick=()=>{if(publishButton.disabled)return;publishing.reset();publishAPI?.reset();$('#release-archive').value='';$('#release-archive').dispatchEvent(new Event('change'));$('#release-upload-status').textContent='';const details=publishing.closest('details');details.open=false;publishOpen.focus({preventScroll:true});};
   $('#release-description').closest('.field').querySelector('label')?.remove();
   document.addEventListener('DOMContentLoaded',()=>{if(window.BG3RO_MOUNT_CONTENT_EDITOR)publishAPI=window.BG3RO_MOUNT_CONTENT_EDITOR(publishing,$('#release-description'),{minimum:1,label:'Descrierea versiunii',placeholder:'Ce este nou în această versiune'});},{once:true});
@@ -402,8 +435,11 @@
     const active=client,controls=[publish,publishCancel,archiveChoose,$('#release-archive'),$('#release-kind'),publishingPlatform];button.disabled = true;
     controls.forEach(control=>control.disabled=true);status.classList.remove('error');
     try {
+      const version=modInfo($("#release-archive").files[0]?.name,$("#release-kind").value);
+      if(version && publishingPlatform.value!=="windows")throw Error("Selectează Windows pentru moduri.");
       const data = await uploadArchive($("#release-archive").files[0], status,$('#release-platform').value);
       if(client!==active||!moderator)throw Error('Sesiunea s-a schimbat. Reconectează-te și încarcă din nou arhiva.');
+      if(version)$("#release-version").value=version;
       $("#release-file-name").value = data.file_name;
       $("#release-file-bytes").value = data.file_bytes;
       $("#release-url").value = data.download_url;
@@ -433,6 +469,15 @@
         "Folosește o arhivă din repository-ul Gabrielish/bg3ro pe GitHub.";
       return;
     }
+    try {
+      const version=modInfo(values.file_name,values.kind);
+      if(version){
+        if(values.platform!=="windows" || values.version!==version)throw Error("Reîncarcă modul pentru Windows.");
+        // The current registry groups both agreement mods under item_gender.
+        // The immutable package slug distinguishes them, including in the updater.
+        if(values.kind==="status_gender")values.kind="item_gender";
+      }
+    } catch(error){status.textContent=error.message;return;}
     values.file_bytes = Number(values.file_bytes);
     button.disabled = true;
     publishCancel.disabled=true;$('#upload-release-file').disabled=true;form.inert=true;status.classList.remove('error');
@@ -449,7 +494,7 @@
       await load();
       status.textContent = values.kind === "translation"
         ? "Versiunea și anunțul ei au fost publicate."
-        : "Versiunea modului a fost publicată în Descărcări.";
+        : "Versiunea modului a fost publicată pentru updater.";
     } catch (_) {
       status.textContent =
         "Publicarea nu a reușit. Verifică drepturile, câmpurile și dacă această versiune există deja.";

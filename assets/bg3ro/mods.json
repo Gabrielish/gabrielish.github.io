@@ -1,0 +1,30 @@
+[
+  {
+    "version": "140737488355329",
+    "platform": "windows",
+    "file_name": "BG3RO-accent-search-140737488355329-8a6255201dea5f0aa12f9bc341672b51087f944bd1e2b5d7c02e653b48ebf492.zip",
+    "file_bytes": 263879,
+    "download_url": "https://raw.githubusercontent.com/Gabrielish/bg3ro/e829c59a61de61ac5f7caaf08d1382521f144637/Baldur's%20Gate%203%20Romanian%20Translate/BG3RO-accent-search-140737488355329-8a6255201dea5f0aa12f9bc341672b51087f944bd1e2b5d7c02e653b48ebf492.zip"
+  },
+  {
+    "version": "36028797018963981",
+    "platform": "windows",
+    "file_name": "BG3RO-combat-log-36028797018963981-c97ddd9679e72b03829a7fe20b5d0ed1e5a35fccdd56707fe4947dc70c15fd0d.zip",
+    "file_bytes": 183716,
+    "download_url": "https://raw.githubusercontent.com/Gabrielish/bg3ro/e829c59a61de61ac5f7caaf08d1382521f144637/Baldur's%20Gate%203%20Romanian%20Translate/BG3RO-combat-log-36028797018963981-c97ddd9679e72b03829a7fe20b5d0ed1e5a35fccdd56707fe4947dc70c15fd0d.zip"
+  },
+  {
+    "version": "36028797018963970",
+    "platform": "windows",
+    "file_name": "BG3RO-status-gender-36028797018963970-d0eec37f98091aa0e0a100d527add6772a2262d1da2c0e4dca0b879a236c1f52.zip",
+    "file_bytes": 128759,
+    "download_url": "https://raw.githubusercontent.com/Gabrielish/bg3ro/e829c59a61de61ac5f7caaf08d1382521f144637/Baldur's%20Gate%203%20Romanian%20Translate/BG3RO-status-gender-36028797018963970-d0eec37f98091aa0e0a100d527add6772a2262d1da2c0e4dca0b879a236c1f52.zip"
+  },
+  {
+    "version": "72059793061183494",
+    "platform": "windows",
+    "file_name": "BG3RO-item-order-72059793061183494-f720c3f021f20e3e0489f86299f60752c86d4c62cd255d3f6751ce7bb1b22eae.zip",
+    "file_bytes": 398830,
+    "download_url": "https://raw.githubusercontent.com/Gabrielish/bg3ro/e829c59a61de61ac5f7caaf08d1382521f144637/Baldur's%20Gate%203%20Romanian%20Translate/BG3RO-item-order-72059793061183494-f720c3f021f20e3e0489f86299f60752c86d4c62cd255d3f6751ce7bb1b22eae.zip"
+  }
+]
