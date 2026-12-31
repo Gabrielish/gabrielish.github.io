@@ -7,6 +7,7 @@ const {chromium}=require('playwright');const assert=require('node:assert/strict'
    await page.route('https://baldursgate3.game/**',r=>r.abort());
    await page.route('**/portal-config.js*',r=>r.fulfill({contentType:'text/javascript',body:'window.BG3RO_CONFIG={};'}));
    await page.goto('http://127.0.0.1:4173/#descarcari',{waitUntil:'networkidle'});
+   if(await page.locator('#cookie-dialog').isVisible())await page.locator('[data-cookie-essential]').click();
    const guide=page.locator('#installation-guide');
    assert(await guide.isVisible());
    assert.equal(await guide.locator('.installation-platform').count(),3);

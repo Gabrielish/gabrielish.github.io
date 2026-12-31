@@ -127,7 +127,7 @@
     } else a.textContent = "Descarcă arhiva";
     a.href = row.download_url;
     a.download = row.file_name;
-    a.dataset.releaseId = row.id;
+    if(row!==packaged)a.dataset.releaseId = row.id;
     return a;
   }
   function tags(row) {
@@ -203,40 +203,53 @@
       window.BG3RO_CONTENT.render(row.description),
     );
     article.append(head, notes);
-    if(moderator)adminTools(row,article);
+    if(moderator){if(row===packaged)registerPackage(row,article);else adminTools(row,article);}
     return article;
+  }
+  // A GitHub package can precede its entry in the moderator's release registry.
+  let packaged = null;
+  function withPackage(list) {
+    if (!packaged || [...rows,...newsRows].some(r=>r.kind==="translation" &&
+      (r.file_name===packaged.file_name || r.version===packaged.version))) return list;
+    return [...list,packaged].sort((a,b)=>Date.parse(b.published_at)-Date.parse(a.published_at));
+  }
+  function registerPackage(row, article) {
+    const button=el("button","btn secondary","Înregistrează versiunea în catalogul updaterului");
+    button.type="button";
+    const message=el("p","small");
+    message.setAttribute("role","status");
+    button.onclick=async()=>{
+      if (!moderator || !client || button.disabled) return;
+      button.disabled=true;
+      try {
+        const {kind,version,title,file_name,download_url,file_bytes,description,tags,platform}=row;
+        const saved=await client.from("bg3ro_releases").insert({kind,version,title,file_name,download_url,file_bytes,description,tags,platform}).select("id");
+        if(saved.error || !saved.data?.length) throw Error();
+        await load();
+      } catch {
+        message.textContent="Verifică dacă versiunea există deja în catalog înainte să reîncerci.";
+        button.disabled=false;
+      }
+    };
+    article.append(button,message);
   }
   function draw() {
     disposeEditors();
     const main = $("#translation-releases"),
-      extras = $("#extra-releases"),
       news = el("div");
     main.replaceChildren();
-    extras.replaceChildren();
     news.replaceChildren();
     archiveList.replaceChildren();let archivedCount=0;
     Object.entries(kinds).forEach(([kind, title]) => {
-      const matches=rows.filter(r=>r.kind===kind&&!r.is_deleted&&(moderator||r.is_visible)).sort((a,b)=>Date.parse(b.published_at)-Date.parse(a.published_at)||b.id.localeCompare(a.id)),seen=new Set(),display=[],archived=[],target = kind === "translation" ? main : extras;
+      const matches=withPackage(rows).filter(r=>r.kind===kind&&!r.is_deleted&&(moderator||r.is_visible)).sort((a,b)=>Date.parse(b.published_at)-Date.parse(a.published_at)||b.id.localeCompare(a.id)),seen=new Set(),display=[],archived=[],target = main;
       for(const row of matches){const platform=platformOf(row);if(row.is_visible&&!seen.has(platform)){seen.add(platform);display.push(row);}else archived.push(row);}
+      if(kind!=="translation") archived.unshift(...display.splice(0));
       if(moderator&&archived.length){const group=el('section','release-archive-group panel-stack');group.append(el('h3','',title));for(const row of archived)group.append(card(row));archiveList.append(group);archivedCount+=archived.length;}
       if (display.length) display.forEach(row=>target.append(card(row)));
-      else {
-        if (kind === "translation") return;
-        const placeholder = el("article", "card release-placeholder");
-        placeholder.append(
-          el("h3", "", title),
-          el(
-            "p",
-            "",
-            "Nu este încă publicat un fișier pentru acest mod în site.",
-          ),
-        );
-        target.append(placeholder);
-      }
     });
     archiveLabel.textContent='Arhivă'+(archivedCount?' ('+archivedCount+')':'');archiveView.hidden=!moderator||!archiveOpen;archiveToggle.setAttribute('aria-expanded',String(moderator&&archiveOpen));
     if(moderator&&!archivedCount)archiveList.append(el('p','small','Nu există încă versiuni în arhivă.'));
-    const localizationUpdates = newsRows.filter(row=>moderator||row.news_is_visible!==false).sort((a,b)=>Date.parse(b.published_at)-Date.parse(a.published_at));
+    const localizationUpdates = withPackage(newsRows).filter(row=>moderator||row.news_is_visible!==false).sort((a,b)=>Date.parse(b.published_at)-Date.parse(a.published_at));
     localizationUpdates.forEach((row,index) => {
       const article = el("article", "card release-news"),
         layout = el("div", "post"), content = el("div", "post-content"),
@@ -261,7 +274,7 @@
       uploadIcon.append(uploadPath);
       versionBadge.append(uploadIcon, el("span", "", row.news_badge ?? `Versiunea ${row.version}`));
       meta.append(
-        window.BG3RO_PROFILE_LINK(el("strong", "", row.author_name),row.author_id,row.author_name),
+        row===packaged ? el("strong","","BG3.RO") : window.BG3RO_PROFILE_LINK(el("strong", "", row.author_name),row.author_id,row.author_name),
         time,
         versionBadge,
       );
@@ -284,21 +297,33 @@
       content.append(meta, title, window.BG3RO_CONTENT.render(row.news_body ?? row.description));
       layout.append(authorAvatar(row), content); article.append(layout);
       news.append(article);
-      if(moderator && index>0)window.BG3RO_NEWS.releaseEditor(article,row,client,load);
-      if(moderator)window.BG3RO_NEWS.releaseVisibility(article,row,client,load);
+      if(moderator && row!==packaged && index>0)window.BG3RO_NEWS.releaseEditor(article,row,client,load);
+      if(moderator && row!==packaged)window.BG3RO_NEWS.releaseVisibility(article,row,client,load);
     });
     $("#release-editor").hidden = !moderator;
     window.BG3RO_NEWS.commit("releases",[...news.children]);
-    const latest = rows.find(
+    const latest = withPackage(rows).find(
       (r) => r.kind === "translation" &&r.is_visible&&!r.is_deleted&&archiveURL(r.download_url),
     );
     $("#github-quick-download").hidden = !latest;
     if (latest) {
       $("#github-quick-download").href = latest.download_url;
       $("#github-quick-download").download = latest.file_name;
-      $("#github-quick-download").dataset.releaseId = latest.id;
+      if(latest===packaged)delete $("#github-quick-download").dataset.releaseId;
+      else $("#github-quick-download").dataset.releaseId = latest.id;
     }
   }
+  fetch("./assets/bg3ro/pachet.json",{cache:"no-cache"}).then(response=>{
+    if(!response.ok)throw Error();
+    return response.json();
+  }).then(data=>{
+    if(data.schema!==1 || !archiveURL(data.download_url) || !data.file_name || !data.version) return;
+    const {version,title,file_name,download_url,file_bytes,published_at,description}=data;
+    packaged=normalize({version,title,file_name,download_url,file_bytes,published_at,description,
+      id:"bundle-"+data.sha256.slice(0,12),kind:"translation",platform:"all",tags:"",
+      author_name:"BG3.RO",author_id:null});
+    draw();
+  }).catch(()=>{/* The release registry remains available without the optional manifest. */});
   let liveReady=false;
   for(const name of ['releases','news'])window.BG3RO_PUBLIC_DATA?.watch(name,value=>{
     if(liveReady)return;
@@ -329,7 +354,7 @@
       newsRows = (announcements.data || []).map(normalize);
       draw();
       $("#release-load-status").textContent = "";
-      window.dispatchEvent(new CustomEvent("bg3ro:releases-updated", { detail: { versions: rows.filter(row => row.kind === "translation"&&row.is_visible&&!row.is_deleted).map(row => row.version) } }));
+      window.dispatchEvent(new CustomEvent("bg3ro:releases-updated", { detail: { versions: withPackage(rows).filter(row => row.kind === "translation"&&row.is_visible&&!row.is_deleted).map(row => row.version) } }));
     } catch (_) {
       if (ticket !== request) return;
       window.dispatchEvent(new CustomEvent("bg3ro:releases-unavailable"));
@@ -344,7 +369,7 @@
     if(!moderator){rows=rows.filter(row=>row.is_visible&&!row.is_deleted);newsRows=newsRows.filter(row=>row.news_is_visible!==false&&!row.is_deleted);}
     $("#release-editor").hidden = !moderator;
     if (!moderator) $("#release-publish-form").reset();
-    if (rows.length) draw();
+    if (rows.length || packaged) draw();
     load();
   });
   const publishDetails=$('#release-editor>details'),publishToggle=publishDetails.querySelector('summary'),publishPlus=outlineIcon(['M12 5v14M5 12h14']);publishPlus.setAttribute('stroke-width','1.7');publishToggle.prepend(publishPlus);publishToggle.setAttribute('role','button');publishToggle.setAttribute('aria-expanded',String(publishDetails.open));publishDetails.addEventListener('toggle',()=>publishToggle.setAttribute('aria-expanded',String(publishDetails.open)));

@@ -60,7 +60,7 @@
   <script src="./portal-versions.js?v=20261113-release-version-correction" defer></script>
   <script src="./portal-sidebar.js?v=20261022-vote-details" defer></script>
   <script src="./portal-statistics.js?v=20261027-cookie-preferences" defer></script>
-  <link rel="stylesheet" href="./portal-releases.css?v=20261028-archive-hint">
+  <link rel="stylesheet" href="./portal-releases.css?v=20261230-bundle">
   <script src="./portal-avatar.js?v=20261029-short-avatar-badge" defer></script>
   <link rel="stylesheet" href="./portal-editors.css?v=20261028-single-close">
   <script src="./portal-editors.js?v=20261028-single-close" defer></script>
@@ -91,7 +91,7 @@
   <script src="./portal-polls.js?v=20261022-polls" defer></script>
   <link rel="stylesheet" href="./portal-community-profiles.css?v=20261028-compact-profile">
   <script src="./portal-community-profiles.js?v=20261029-administrator-badge" defer></script>
-  <script src="./portal-releases.js?v=20261028-description-placeholder" defer></script>
+  <script src="./portal-releases.js?v=20261230-bundle" defer></script>
   <link rel="stylesheet" href="./portal-account.css?v=20261028-profile-badges">
   <script src="./portal-account.js?v=20261028-admin-directory" defer></script>
   <link rel="stylesheet" href="./portal-users.css?v=20261028-admin-directory">
@@ -186,8 +186,28 @@
             <p id="release-load-status" class="small" role="status"></p>
             <div id="translation-releases" class="release-list"></div>
 <section class="card release-editor" id="release-editor" hidden><details><summary>Publică o versiune</summary><div class="field"><label for="release-archive">Arhivă ZIP, 7z sau RAR (maximum 20 MB)</label><input id="release-archive" type="file" accept=".zip,.7z,.rar"><button class="btn secondary" id="upload-release-file" type="button">Încarcă arhiva pe GitHub</button><p id="release-upload-status" class="form-status" role="status"></p></div><form id="release-publish-form"><div class="form-grid"><div class="field"><label for="release-kind">Pachet</label><select id="release-kind" name="kind"><option value="translation">Traducerea de bază</option><option value="search">Căutare fără diacritice</option><option value="item_gender">Acordul etichetelor obiectelor</option><option value="combat_log">Jurnalul de luptă</option></select></div><div class="field"><label for="release-version">Versiune</label><input id="release-version" name="version" maxlength="80" required placeholder="ex. 1.0.1"></div></div><div class="field"><label for="release-title">Titlul versiunii și al anunțului</label><input id="release-title" name="title" maxlength="160" required></div><div class="field"><label for="release-url">Adresa arhivei (completată automat)</label><input id="release-url" readonly type="url" name="download_url" required></div><div class="form-grid"><div class="field"><label for="release-file-name">Numele fișierului</label><input id="release-file-name" readonly name="file_name" maxlength="240" required></div><div class="field"><label for="release-file-bytes">Dimensiunea exactă (completată automat)</label><input id="release-file-bytes" readonly name="file_bytes" type="number" min="1" max="2147483648" step="1" required></div></div><div class="field"><label for="release-tags">Taguri (separate prin virgulă)</label><input id="release-tags" name="tags" maxlength="240" placeholder="Early Access, Windows, macOS"></div><div class="field"><label for="release-description">Ce este nou în această versiune</label><textarea id="release-description" name="description" maxlength="12000" required></textarea></div><button class="btn" type="submit">Publică versiunea și anunțul</button><p class="form-status" role="status"></p></form></details></section>
-            <h2 class="release-section-title">Moduri suplimentare pentru traducere</h2><p class="small">Moduri opționale care completează traducerea cu mici îmbunătățiri în joc. Necesită Script Extender pentru a funcționa.</p>
-            <div id="extra-releases" class="release-list"><article class="card release-placeholder"><h3>Căutare fără diacritice</h3><p>Niciun fișier publicat încă în site.</p></article><article class="card release-placeholder"><h3>Acordul etichetelor obiectelor</h3><p>Niciun fișier publicat încă în site.</p></article><article class="card release-placeholder"><h3>Jurnalul de luptă</h3><p>Niciun fișier publicat încă în site.</p></article></div>
+            <section id="moduri-bg3ro" aria-labelledby="titlu-moduri">
+              <h2 id="titlu-moduri" class="release-section-title">Moduri suplimentare pentru traducere</h2>
+              <p class="small">Cele patru moduri pentru Windows sunt opționale. Le găsești în arhiva traducerii, alături de Script Extender v33 și de instrucțiunile din <strong>Instalare.txt</strong>.</p>
+              <div id="extra-releases">
+                <article class="bg3ro-mod">
+                  <img src="./assets/bg3ro/status-gender.webp" width="816" height="459" loading="lazy" alt="O clepsidră aurită cu nisip violet strălucitor.">
+                  <div><h3>BG3RO - Acordul stărilor</h3><p>Stările se acordă cu personajul, de la bara de viață până la textul plutitor. Shadowheart apare 'Adormită', iar Gale 'Adormit'.</p><small>Script Extender v33+</small></div>
+                </article>
+                <article class="bg3ro-mod">
+                  <img src="./assets/bg3ro/accent-search.webp" width="816" height="459" loading="lazy" alt="O lupă de alamă cu lentilă verde pe o hartă.">
+                  <div><h3>BG3RO - Căutare fără diacritice</h3><p>Scrie 'manusi' în inventar și găsești 'Mănuși'. Filtrul rămâne vizibil până când îl ștergi.</p><small>Script Extender v33+</small></div>
+                </article>
+                <article class="bg3ro-mod">
+                  <img src="./assets/bg3ro/item-order.webp" width="816" height="459" loading="lazy" alt="Un coif cu creastă albastră și o etichetă din pergament.">
+                  <div><h3>BG3RO - Etichetele obiectelor</h3><p>Raritatea și echiparea se acordă cu numele obiectului. Vei vedea 'Sabie rară', 'Scut rar' și 'Mănuși echipate'.</p><small>Funcționează și fără Script Extender</small></div>
+                </article>
+                <article class="bg3ro-mod">
+                  <img src="./assets/bg3ro/combat-log.webp" width="816" height="459" loading="lazy" alt="Un jurnal deschis, o pană roșie și o sabie.">
+                  <div><h3>BG3RO - Jurnal de luptă</h3><p>Jurnalul ține cont de cine face acțiunea și de cine o primește. Vei citi 'Gale a vindecat-o pe Shadowheart' și 'Shadowheart l-a vindecat pe Gale'.</p><small>Script Extender v33+</small></div>
+                </article>
+              </div>
+            </section>
             <article class="card installation-guide" id="installation-guide" aria-labelledby="installation-title">
               <h2 id="installation-title">Ghid de instalare</h2>
               <p class="installation-intro">Mai jos găsești pașii pentru platforma pe care joci, atât pentru traducere, cât și pentru modurile suplimentare.</p>
@@ -201,11 +221,9 @@
                       <li>După ce ai făcut backup, înlocuiește <code>English.pak</code> original cu cel extras din arhiva traducerii.</li></ol>
                   </section>
                   <section aria-labelledby="install-windows-mods"><h3 id="install-windows-mods">Moduri suplimentare</h3>
-                    <p>Căutarea fără diacritice, acordul etichetelor obiectelor și jurnalul de luptă sunt pachete separate. Verifică cerințele și instrucțiunile fiecărui pachet înainte de instalare.</p>
-                    <ol><li>Descarcă și extrage modul dorit din „Moduri suplimentare pentru traducere”.</li>
-                      <li>Pentru modurile în format <code>.pak</code> destinate folderului Mods, folosește:<code class="installation-path">%LOCALAPPDATA%\Larian Studios\Baldur's Gate 3\Mods</code>Nu pune <code>English.pak</code> în acest folder.</li>
-                      <li>Dacă modul cere o ordine de încărcare, activează-l în <a href="https://github.com/LaughingLeader/BG3ModManager" target="_blank" rel="noopener noreferrer">BG3 Mod Manager ↗</a> și exportă ordinea prin <strong>Export Order to Game</strong>, conform instrucțiunilor pachetului.</li></ol>
-                    <p class="installation-note">Pachetele cu Script Extender, fișiere <code>.dll</code> sau alte componente native nu se instalează prin simpla copiere în Mods. Urmează instrucțiunile lor dedicate; nu le copia în Localization.</p>
+                    <ol><li>Închide jocul și extrage arhiva traducerii. Dacă ai deja <a href="https://github.com/Norbyte/bg3se/releases/tag/v33" target="_blank" rel="noopener noreferrer">Script Extender v33</a> sau mai nou, treci la pasul următor. Altfel, copiază <code>DWrite.dll</code> în <code>Baldurs Gate 3\bin</code>.</li>
+                      <li>Copiază cele patru fișiere <code>.pak</code> din <code>Mods</code> în folderul de mai jos. Poți lipi calea în bara de adrese din Explorer.<code class="installation-path">%LOCALAPPDATA%\Larian Studios\Baldur's Gate 3\Mods</code>Nu pune <code>English.pak</code> în acest folder.</li>
+                      <li>Pornește jocul, deschide <strong>Mod Manager → Instalate</strong> și bifează modurile BG3RO dorite.</li></ol>
                   </section>
                 </div>
               </details>
@@ -219,7 +237,7 @@
                       <li>Păstrează o copie a originalului și înlocuiește <code>English.pak</code> cu fișierul extras.</li></ol>
                   </section>
                   <section aria-labelledby="install-macos-mods"><h3 id="install-macos-mods">Moduri suplimentare</h3>
-                    <p>Compatibilitatea celor trei module suplimentare cu macOS nu este încă confirmată. Instalează numai pachete care indică explicit suport macOS și urmează instrucțiunile lor dedicate.</p>
+                    <p>Compatibilitatea celor patru moduri cu macOS nu este încă confirmată. Instalează doar traducerea.</p>
                     <p class="installation-note">Nu aplica pașii pentru extensiile Windows și nu copia fișiere <code>.dll</code> în aplicația jocului. Instrucțiunile de mai sus pentru <code>English.pak</code> sunt pentru localizare, nu pentru moduri.</p>
                   </section>
                 </div>

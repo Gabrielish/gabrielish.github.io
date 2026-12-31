@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "version": "v0.8.95",
+  "title": "Versiunea 30.12.2026",
+  "file_name": "Baldurs_Gate_3_RO_30.12.2026_8958.rar",
+  "download_url": "https://raw.githubusercontent.com/Gabrielish/bg3ro/92e49aff4e2e7b1ea6806d1a89e34c8c1bf9b36a/Baldur's%20Gate%203%20Romanian%20Translate/Baldurs_Gate_3_RO_30.12.2026_8958.rar",
+  "file_bytes": 20339151,
+  "sha256": "3a14655c1f137cdbd236afe8c87d4f875865db40ad10d7969f345591a0dff8ef",
+  "published_at": "2026-12-31T07:30:49+02:00",
+  "description": "Am actualizat traducerea în română pentru Windows și macOS. Pe Windows poți instala din aceeași arhivă patru moduri opționale. Caută obiecte fără diacritice și vezi cum se schimbă etichetele obiectelor, denumirile stărilor și mesajele din jurnalul de luptă în funcție de gen și număr.\n\nAm inclus Script Extender v33 și pașii de instalare în 'Instalare.txt'. Pe macOS, copiază doar 'English.pak'.",
+  "localization": {
+    "sha256": "53b6d5bf13a7989d96ed8c7015f806c2d9b6fdd32fa5c5ce02171445bdd0de89",
+    "path": "English.pak"
+  },
+  "windows": {
+    "mods": [
+      {
+        "name": "BG3RO - Căutare fără diacritice",
+        "uuid": "765df363-f922-48fc-a77b-0597912618b8",
+        "folder": "BG3ROAccentSearch",
+        "version64": "140737488355329",
+        "path": "Mods/BG3RO - Accent Search.pak",
+        "sha256": "8a6255201dea5f0aa12f9bc341672b51087f944bd1e2b5d7c02e653b48ebf492",
+        "cover": "assets/bg3ro/accent-search.webp"
+      },
+      {
+        "name": "BG3RO - Jurnal de luptă",
+        "uuid": "c81bd40a-fef1-4820-9c8b-cde9d3bfae19",
+        "folder": "PolyhedronCombatLogInspectorSE",
+        "version64": "36028797018963981",
+        "path": "Mods/BG3RO - Combat Log.pak",
+        "sha256": "c97ddd9679e72b03829a7fe20b5d0ed1e5a35fccdd56707fe4947dc70c15fd0d",
+        "cover": "assets/bg3ro/combat-log.webp"
+      },
+      {
+        "name": "BG3RO - Acordul stărilor",
+        "uuid": "b48e7a14-5113-4f34-8397-b8432542b093",
+        "folder": "BG3ROStatusGender",
+        "version64": "36028797018963970",
+        "path": "Mods/BG3RO - Status Gender.pak",
+        "sha256": "d0eec37f98091aa0e0a100d527add6772a2262d1da2c0e4dca0b879a236c1f52",
+        "cover": "assets/bg3ro/status-gender.webp"
+      },
+      {
+        "name": "BG3RO - Etichetele obiectelor",
+        "uuid": "575b4c9b-66df-48df-bf4e-81af3f571634",
+        "folder": "PolyhedronRomanianItemOrder",
+        "version64": "72059793061183494",
+        "path": "Mods/BG3RO - Item Order.pak",
+        "sha256": "f720c3f021f20e3e0489f86299f60752c86d4c62cd255d3f6751ce7bb1b22eae",
+        "cover": "assets/bg3ro/item-order.webp"
+      }
+    ],
+    "script_extender": {
+      "version": 33,
+      "sha256": "69352751162bf7e2adcd6f8ba2eed38ab4a150a605926d2cc44eb650e188ec31",
+      "path": "DWrite.dll"
+    }
+  }
+}
